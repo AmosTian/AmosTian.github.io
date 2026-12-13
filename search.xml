@@ -24862,14 +24862,9 @@ IPS&=\frac{指令条数}{执行时间}=\frac{时钟周期数}{一条指令所需
 </blockquote>
 <ul>
 <li>同一程序，运行在不同的数据集上形成不同的进程</li>
-<li>同一系统的进程（线程）由系统调用被用于不同的进程，仍是这一进程（线程）</li>
-</ul>
-<blockquote>
-<p>  <strong>线程间有独立性也有相关性</strong></p>
-</blockquote>
-<ul>
-<li>进程实体的一次运行，是系统进行<strong>资源分配和调度</strong>的一个独立单位</li>
 <li>系统资源是有限的，各进程对共享资源互斥访问，相互制约</li>
+<li>进程实体的一次运行，是系统进行<strong>资源分配和调度</strong>的一个独立单位</li>
+<li>进程(线程)具有独立性：进程或线程在执行系统调用时，依然是该进程或线程本身</li>
 </ul>
 <div style="page-break-after: always;"></div>
 
@@ -24878,17 +24873,13 @@ IPS&=\frac{指令条数}{执行时间}=\frac{时钟周期数}{一条指令所需
 <blockquote>
 <p>  程序：存放于磁盘中的静态可执行文件</p>
 <ul>
-<li>程序封闭性：运行结果取决于程序本身，不受外界影响</li>
+<li><p>程序封闭性：运行结果取决于程序本身，不受外界影响</p>
+<p>进程：在内存中运行的进程实体，是一个动态过程</p>
+</li>
+<li><p>进程执行速度不会改变执行结果</p>
+</li>
 </ul>
 </blockquote>
-<hr>
-<blockquote>
-<p>  进程：在内存中运行的进程实体，是一个动态过程</p>
-<ul>
-<li>进程执行速度不会改变执行结果</li>
-</ul>
-</blockquote>
-<hr>
 <p><strong>单个进程某一时刻只能执行一个程序</strong></p>
 <h3 id="2-1-2-进程实体-进程映像"><a href="#2-1-2-进程实体-进程映像" class="headerlink" title="2.1.2 进程实体(进程映像)"></a>2.1.2 进程实体(进程映像)</h3><p>进程实体=PCB+程序段+数据段</p>
 <h4 id="a-PCB"><a href="#a-PCB" class="headerlink" title="a. PCB"></a>a. PCB</h4><blockquote>
@@ -107075,13 +107066,21 @@ A-->|发送| Logstash</pre>
       </tags>
   </entry>
   <entry>
-    <title></title>
-    <url>/posts/1/</url>
-    <content><![CDATA[<h3 id="dpkg-lock报错"><a href="#dpkg-lock报错" class="headerlink" title="dpkg/lock报错"></a>dpkg/lock报错</h3><figure class="highlight shell"><table><tr><td class="code"><pre><span class="line">E: Could not get lock /var/lib/dpkg/lock - open (11: Resource temporarily unavailable)</span><br><span class="line">E: Unable to lock the administration directory (/var/lib/dpkg/), is another process using it</span><br></pre></td></tr></table></figure>
+    <title>apt本地源配置</title>
+    <url>/posts/2674994960/</url>
+    <content><![CDATA[<p>[TOC]</p>
+<span id="more"></span>
+<h3 id="dpkg-lock报错"><a href="#dpkg-lock报错" class="headerlink" title="dpkg/lock报错"></a>dpkg/lock报错</h3><figure class="highlight shell"><table><tr><td class="code"><pre><span class="line">E: Could not get lock /var/lib/dpkg/lock - open (11: Resource temporarily unavailable)</span><br><span class="line">E: Unable to lock the administration directory (/var/lib/dpkg/), is another process using it</span><br></pre></td></tr></table></figure>
 <figure class="highlight shell"><table><tr><td class="code"><pre><span class="line"></span><br><span class="line"></span><br><span class="line">ps aux | grep -E &#x27;apt|dpkg&#x27;</span><br><span class="line"></span><br><span class="line">kill -9 []</span><br><span class="line"></span><br><span class="line">sudo rm -f /var/lib/dpkg/lock</span><br><span class="line">sudo rm -f /var/lib/dpkg/lock-frontend</span><br><span class="line">sudo rm -f /var/cache/apt/archives/lock</span><br><span class="line">sudo rm -f /var/lib/apt/lists/lock</span><br><span class="line"><span class="meta prompt_"></span></span><br><span class="line"><span class="meta prompt_">#</span><span class="language-bash">修复可能中断的软件包状态</span></span><br><span class="line">sudo dpkg --configure -a</span><br><span class="line">sudo apt --fix-broken install</span><br></pre></td></tr></table></figure>
 <h3 id="完整下载指令（在联网机器上执行）"><a href="#完整下载指令（在联网机器上执行）" class="headerlink" title="完整下载指令（在联网机器上执行）"></a>完整下载指令（在联网机器上执行）</h3><figure class="highlight shell"><table><tr><td class="code"><pre><span class="line"><span class="meta prompt_"># </span><span class="language-bash">1. 创建全新的干净目录</span></span><br><span class="line">mkdir -p ~/all_nas_debs &amp;&amp; cd ~/all_nas_debs</span><br><span class="line"><span class="meta prompt_"></span></span><br><span class="line"><span class="meta prompt_"># </span><span class="language-bash">2. 更新软件源索引</span></span><br><span class="line">apt-get update</span><br><span class="line"><span class="meta prompt_"></span></span><br><span class="line"><span class="meta prompt_"># </span><span class="language-bash">3. 一次性下载所有依赖包（含全部底层依赖，自动解析版本）</span></span><br><span class="line"><span class="meta prompt_">#</span><span class="language-bash"><span class="comment"># 在完全没下载安装的机器上可以这么干，如果有部分依赖已经下载，仍会造成依赖缺失</span></span></span><br><span class="line">sudo apt-get install --download-only -y \</span><br><span class="line">  vim openssh-server \</span><br><span class="line">  gcc g++ cmake make automake libtool libtool-bin flex bison pkg-config \</span><br><span class="line">  uuid-dev libkrb5-dev libgss-dev \</span><br><span class="line">  libacl1-dev libattr1-dev \</span><br><span class="line">  libnfsidmap-dev libntirpc-dev libtirpc-dev \</span><br><span class="line">  libsqlite3-dev  libdbus-1-dev\</span><br><span class="line">  libcap-dev libblkid-dev liburcu-dev libwbclient-dev \</span><br><span class="line">  libjemalloc-dev libunwind-dev \</span><br><span class="line">  nfs-kernel-server nfs-common rpcbind \</span><br><span class="line">  doxygen git \</span><br><span class="line">  libglib2.0-dev libssl-dev\</span><br><span class="line">  -o APT::Architectures=amd64,all</span><br><span class="line"><span class="meta prompt_"></span></span><br><span class="line"><span class="meta prompt_"># </span><span class="language-bash">3. 在不干净环境下下载依赖包</span></span><br><span class="line"><span class="meta prompt_">#</span><span class="language-bash"><span class="comment"># 安装依赖解析工具</span></span></span><br><span class="line">apt install apt-rdepends</span><br><span class="line"><span class="meta prompt_"># </span><span class="language-bash">下载依赖</span></span><br><span class="line">for i in $(apt-rdepends vim openssh-server gcc g++ cmake make automake libtool libtool-bin flex bison pkg-config uuid-dev libkrb5-dev libgss-dev libacl1-dev libattr1-dev libnfsidmap-dev libntirpc-dev libtirpc-dev libsqlite3-dev libdbus-1-dev libcap-dev libblkid-dev liburcu-dev libwbclient-dev libjemalloc-dev libunwind-dev nfs-kernel-server nfs-common rpcbind doxygen git | grep -v &quot;^ &quot; | sort -u); do apt download &quot;$i&quot; 2&gt;&gt;download_errors.log; done</span><br><span class="line"><span class="meta prompt_"></span></span><br><span class="line"><span class="meta prompt_"># </span><span class="language-bash">4. 将 apt 缓存中下载的 deb 包复制到当前目录</span></span><br><span class="line">cp /var/cache/apt/archives/*.deb ~/all_nas_debs/</span><br><span class="line"><span class="meta prompt_"></span></span><br><span class="line"><span class="meta prompt_"># </span><span class="language-bash">5. 清理 apt 缓存</span></span><br><span class="line">sudo apt-get clean</span><br><span class="line"></span><br><span class="line">apt install dpkg-dev</span><br><span class="line">cd ~/all_nas_debs</span><br><span class="line"><span class="meta prompt_"></span></span><br><span class="line"><span class="meta prompt_"># </span><span class="language-bash">6. 生成本地 APT 源索引</span></span><br><span class="line"><span class="meta prompt_"># </span><span class="language-bash">同时生成 uncompressed 和 gzip 两份索引</span></span><br><span class="line">dpkg-scanpackages . /dev/null &gt; Packages</span><br><span class="line">dpkg-scanpackages . /dev/null | gzip -9c &gt; Packages.gz</span><br><span class="line"><span class="meta prompt_"></span></span><br><span class="line"><span class="meta prompt_"># </span><span class="language-bash">7. 打包</span></span><br><span class="line">cd ~</span><br><span class="line">tar -czvf all_nas.tar.gz all_nas_debs/</span><br></pre></td></tr></table></figure>
 <h3 id="离线机器上安装指令"><a href="#离线机器上安装指令" class="headerlink" title="离线机器上安装指令"></a>离线机器上安装指令</h3><figure class="highlight shell"><table><tr><td class="code"><pre><span class="line">scp -r root@192.168.192.149:/root/all_nas.tar.gz ~</span><br><span class="line"><span class="meta prompt_"></span></span><br><span class="line"><span class="meta prompt_"># </span><span class="language-bash">1. 解压</span></span><br><span class="line">tar -xzvf all_nas.tar.gz</span><br><span class="line">cd all_nas_debs</span><br><span class="line"><span class="meta prompt_"></span></span><br><span class="line"><span class="meta prompt_"># </span><span class="language-bash">2. 注册为本地 APT 源</span></span><br><span class="line">echo &quot;deb [trusted=yes] file:$(pwd) ./&quot; | sudo tee /etc/apt/sources.list.d/local_offline.list</span><br><span class="line"></span><br><span class="line">sed -i &#x27;s/^deb /#deb /g&#x27; /etc/apt/sources.list</span><br><span class="line"></span><br><span class="line">rm -f /etc/apt/apt.conf.d/*appstream*</span><br><span class="line">echo &#x27;APT::Update::Post-Invoke-Success &#123;&#125;;&#x27; | sudo tee /etc/apt/apt.conf.d/99no-appstream</span><br><span class="line"></span><br><span class="line">chmod -R a+rX /root/all_nas_debs</span><br><span class="line"><span class="meta prompt_"></span></span><br><span class="line"><span class="meta prompt_"># </span><span class="language-bash">3. 更新本地索引</span></span><br><span class="line">sudo apt-get update</span><br><span class="line"><span class="meta prompt_"></span></span><br><span class="line"><span class="meta prompt_"># </span><span class="language-bash">4. 一键安装全部依赖</span></span><br><span class="line">apt-get install -y \</span><br><span class="line">  vim openssh-server \</span><br><span class="line">  gcc g++ cmake make automake libtool libtool-bin flex bison pkg-config \</span><br><span class="line">  uuid-dev libkrb5-dev libgss-dev \</span><br><span class="line">  libacl1-dev libattr1-dev \</span><br><span class="line">  libnfsidmap-dev libntirpc-dev libtirpc-dev \</span><br><span class="line">  libsqlite3-dev  libdbus-1-dev\</span><br><span class="line">  libcap-dev libblkid-dev liburcu-dev libwbclient-dev \</span><br><span class="line">  libjemalloc-dev libunwind-dev \</span><br><span class="line">  nfs-kernel-server nfs-common rpcbind \</span><br><span class="line">  doxygen git libglib2.0-dev libssl-dev</span><br></pre></td></tr></table></figure>
 ]]></content>
+      <categories>
+        <category>Linux</category>
+      </categories>
+      <tags>
+        <tag>Linux</tag>
+      </tags>
   </entry>
   <entry>
     <title>磁盘分区与挂载</title>
